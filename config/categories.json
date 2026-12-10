@@ -1,0 +1,22 @@
+{
+  "crypto": {
+    "name": "ارز دیجیتال",
+    "color": "#f7931a"
+  },
+  "blockchain": {
+    "name": "بلاکچین",
+    "color": "#6c7cff"
+  },
+  "ai": {
+    "name": "هوش مصنوعی",
+    "color": "#16c0a6"
+  },
+  "tech": {
+    "name": "فناوری و نوآوری",
+    "color": "#ff5c8a"
+  },
+  "regulation": {
+    "name": "قوانین و رگولاتوری",
+    "color": "#e3b23c"
+  }
+}

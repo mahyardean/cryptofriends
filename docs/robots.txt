@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mahyardean.github.io/cryptofriends/sitemap.xml

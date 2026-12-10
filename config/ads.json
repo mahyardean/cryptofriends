@@ -1,0 +1,24 @@
+{
+  "top": {
+    "enabled": true,
+    "image": "",
+    "link": "",
+    "alt": "تبلیغ",
+    "width": 728,
+    "height": 90,
+    "mobile_image": "",
+    "mobile_width": 320,
+    "mobile_height": 100
+  },
+  "bottom": {
+    "enabled": true,
+    "image": "",
+    "link": "",
+    "alt": "تبلیغ",
+    "width": 970,
+    "height": 90,
+    "mobile_image": "",
+    "mobile_width": 320,
+    "mobile_height": 100
+  }
+}
