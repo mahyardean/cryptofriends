@@ -121,6 +121,8 @@ main{min-height:60vh}
 .btn:hover{border-color:var(--brand);color:var(--brand)}
 .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
 .related{margin-top:40px}
+.tg-cta{margin:0 0 8px}
+.tg-cta .btn-primary:hover{color:#fff;filter:brightness(1.1)}
 
 /* Archive */
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;background:var(--surface);border:1px solid var(--border);

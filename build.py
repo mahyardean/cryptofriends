@@ -9,6 +9,7 @@ No dependencies beyond the Python 3 standard library.
 Future CMS / AI agents only need to drop JSON files into content/.
 """
 import html, json, os, re, shutil
+from urllib.parse import quote
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -79,6 +80,7 @@ def cover_svg(item):
 # ---------- partials ----------
 ICON_SUN = '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 ICON_MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+ICON_TG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.3 1.1 11.8c-1.1-.3-1.1-1.1.2-1.6L20.5 2.8c.9-.3 1.7.2 1.4 1.5z"/></svg>'
 ICON_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
 
 def ad_slot(pos, r):
@@ -99,6 +101,7 @@ def header(r, active, breaking):
     nav = [("", "اخبار", "news"), ("archive/", "آرشیو", "archive"), ("articles/", "مقالات", "articles")]
     links = "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if k == active else ""}>{t}</a>' for u, t, k in nav)
     cats = "".join(f'<li><a href="{r}category/{k}/"><span class="dot" style="--c:{v["color"]}"></span>{e(v["name"])}</a></li>' for k, v in CATS.items())
+    tg_btn = (f'<a class="icon-btn" href="{e(SITE["telegram_url"])}" target="_blank" rel="noopener" aria-label="کانال تلگرام">{ICON_TG}</a>' if SITE.get("telegram_url") else "")
     tick = ""
     if breaking:
         items = "".join(f'<a href="{r}{n["url"]}">{e(n["title"])}</a>' for n in breaking)
@@ -107,7 +110,7 @@ def header(r, active, breaking):
 <header class="site-header"><div class="container header-inner">
 <a class="brand" href="{r}" aria-label="{e(SITE["name"])} — صفحهٔ اصلی"><img src="{r}static/img/logo-96.webp" width="48" height="48" alt="لوگوی {e(SITE["name"])}"><span class="brand-text"><b>{e(SITE["name"])}</b><small>{e(SITE["tagline"])}</small></span></a>
 <nav class="nav" aria-label="منوی اصلی">{links}</nav>
-<div class="header-actions"><button class="icon-btn theme-toggle" type="button" aria-label="تغییر حالت شب و روز">{ICON_MOON}{ICON_SUN}</button>
+<div class="header-actions">{tg_btn}<button class="icon-btn theme-toggle" type="button" aria-label="تغییر حالت شب و روز">{ICON_MOON}{ICON_SUN}</button>
 <button class="icon-btn menu-btn" type="button" aria-label="منو" aria-expanded="false">{ICON_MENU}</button></div>
 </div><div class="catbar"><div class="container"><ul>{cats}</ul></div></div></header>{tick}'''
 
@@ -172,7 +175,8 @@ def card(n, hot=False, lazy=True):
 
 def org():
     return {"@type": "NewsMediaOrganization", "name": SITE["name"], "url": BASE + "/",
-            "logo": {"@type": "ImageObject", "url": BASE + "/static/img/icon-512.png", "width": 512, "height": 512}}
+            "logo": {"@type": "ImageObject", "url": BASE + "/static/img/icon-512.png", "width": 512, "height": 512},
+            **({"sameAs": [SITE["telegram_url"]]} if SITE.get("telegram_url") else {})}
 
 def crumbs(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -188,7 +192,14 @@ def build_detail(it, all_items):
     rel = [x for x in all_items if x["slug"] != it["slug"]]
     rel = sorted(rel, key=lambda x: x["category"] != it["category"])[:3]
     rel_html = f'<section class="related"><div class="section-head"><h2>مطالب مرتبط</h2></div><div class="grid">{"".join(card(x) for x in rel)}</div></section>' if rel else ""
-    tg = f'<a class="btn" href="https://t.me/share/url?url={BASE}/{it["url"]}" target="_blank" rel="noopener">تلگرام</a>'
+    u, t = quote(f"{BASE}/{it['url']}", safe=""), quote(it["title"], safe="")
+    tg = (f'<a class="btn" href="https://t.me/share/url?url={u}&amp;text={t}" target="_blank" rel="noopener">تلگرام</a>'
+          f'<a class="btn" href="https://x.com/intent/post?url={u}&amp;text={t}" target="_blank" rel="noopener">ایکس (X)</a>')
+    if SITE.get("telegram_url"):
+        tg_cta = f'<a class="btn btn-primary" href="{e(SITE["telegram_url"])}" target="_blank" rel="noopener">عضویت در کانال تلگرام</a>'
+    else:
+        tg_cta = ""
+
     body = f'''<article class="article">
 <nav class="breadcrumb" aria-label="مسیر"><a href="{{{{R}}}}">خانه</a> › <a href="{{{{R}}}}{kind_url}">{kind_fa}</a> › <a href="{{{{R}}}}category/{it["category"]}/">{e(c["name"])}</a></nav>
 <div class="meta"><a class="cat" style="--c:{c["color"]}" href="{{{{R}}}}category/{it["category"]}/"><span class="dot"></span>{e(c["name"])}</a><time datetime="{it["date"]}">{fa_date(it["date"])}</time></div>
@@ -197,6 +208,7 @@ def build_detail(it, all_items):
 <div class="prose">{paras}</div>
 <div class="tags">{tags}</div>
 <div class="share"><span>اشتراک‌گذاری</span>{tg}<button class="btn" type="button" data-copy-link>کپی لینک</button></div>
+<div class="tg-cta">{tg_cta}</div>
 </article>{rel_html}'''
     stype = "NewsArticle" if it["type"] == "news" else "Article"
     schema = [{"@context": "https://schema.org", "@type": stype, "headline": it["title"][:110],
