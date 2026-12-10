@@ -68,11 +68,11 @@ def cover_svg(item):
     lines = "".join(f'<line x1="{pts[i][0]}" y1="{pts[i][1]}" x2="{pts[(i*5+3)%16][0]}" y2="{pts[(i*5+3)%16][1]}"/>' for i in range(16))
     dots = "".join(f'<circle cx="{x}" cy="{y}" r="{4 + (x % 5)}"/>' for x, y in pts)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1A15"/><stop offset="1" stop-color="#1C3930"/></linearGradient>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050505"/><stop offset="1" stop-color="#1A1A1A"/></linearGradient>
 <radialGradient id="r" cx=".75" cy=".3" r=".7"><stop offset="0" stop-color="{c}" stop-opacity=".55"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient></defs>
 <rect width="1200" height="675" fill="url(#g)"/><rect width="1200" height="675" fill="url(#r)"/>
-<g stroke="#B5E48C" stroke-opacity=".28" stroke-width="1.5">{lines}</g>
-<g fill="#D9ED92" fill-opacity=".8">{dots}</g>
+<g stroke="#FF6A00" stroke-opacity=".28" stroke-width="1.5">{lines}</g>
+<g fill="#FFB347" fill-opacity=".8">{dots}</g>
 <circle cx="900" cy="230" r="150" fill="none" stroke="{c}" stroke-opacity=".6" stroke-width="3"/>
 <text x="900" y="275" text-anchor="middle" font-size="130">{item.get("emoji","📰")}</text>
 </svg>'''
@@ -110,7 +110,7 @@ def header(r, active, breaking):
 <header class="site-header"><div class="container header-inner">
 <a class="brand" href="{r}" aria-label="{e(SITE["name"])} — صفحهٔ اصلی"><img src="{r}static/img/logo-96.webp" width="48" height="48" alt="لوگوی {e(SITE["name"])}"><span class="brand-text"><b>{e(SITE["name"])}</b><small>{e(SITE["tagline"])}</small></span></a>
 <nav class="nav" aria-label="منوی اصلی">{links}</nav>
-<div class="header-actions">{tg_btn}<button class="icon-btn theme-toggle" type="button" aria-label="تغییر حالت شب و روز">{ICON_MOON}{ICON_SUN}</button>
+<div class="header-actions">{tg_btn}
 <button class="icon-btn menu-btn" type="button" aria-label="منو" aria-expanded="false">{ICON_MENU}</button></div>
 </div><div class="catbar"><div class="container"><ul>{cats}</ul></div></div></header>{tick}'''
 
@@ -132,10 +132,9 @@ def page(path, title, desc, body, active="news", og_type="website", image=None, 
     ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in (schema or []))
     robots = '<meta name="robots" content="noindex">' if noindex else '<meta name="robots" content="index,follow,max-image-preview:large">'
     doc = f'''<!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script>(function(){{try{{var t=localStorage.getItem('cf-theme')||('dark');document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}}})()</script>
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">{robots}
 <link rel="canonical" href="{canon}">
@@ -143,7 +142,7 @@ def page(path, title, desc, body, active="news", og_type="website", image=None, 
 <meta property="og:type" content="{og_type}"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}">
 <meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#10231D">
+<meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="{r}static/img/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="{r}static/img/apple-touch-icon.png">
 <link rel="manifest" href="{r}site.webmanifest"><link rel="alternate" type="application/rss+xml" title="{e(SITE["name"])}" href="{r}feed.xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -306,7 +305,7 @@ def build():
     (OUT / "feed.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{e(SITE["name"])}</title><link>{BASE}/</link><description>{e(SITE["description"])}</description><language>fa</language>{items}</channel></rss>', encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
     (OUT / "site.webmanifest").write_text(json.dumps({"name": SITE["name"], "short_name": "CryptoFriends", "lang": "fa", "dir": "rtl",
-        "start_url": "./", "display": "standalone", "background_color": "#10231D", "theme_color": "#10231D",
+        "start_url": "./", "display": "standalone", "background_color": "#0A0A0A", "theme_color": "#0A0A0A",
         "icons": [{"src": "static/img/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "static/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False), encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
     (OUT / "_headers").write_text("/static/*\n  Cache-Control: public, max-age=604800\n", encoding="utf-8")  # Cloudflare Pages
